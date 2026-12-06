@@ -6106,6 +6106,70 @@ function loadDesmos3DPreset(presetKey) {
       }
     ];
     showToast("Đã vẽ Đường xoắn ốc Helix trong không gian");
+  } else if (presetKey === "solid_pyramid_sgk") {
+    state.objects3D = [{
+      id: genId("solid3d"),
+      space: "3d",
+      type: "solid3d",
+      solidType: "pyramid_square",
+      name: "Chóp đều S.ABCD",
+      a: 4, b: 4, h: 4.5, r: 2,
+      unfoldProgress: 0,
+      equationText: "Chóp tứ giác đều S.ABCD (a = 4, h = 4.5)",
+      color: "#1e64b4",
+      visible: true
+    }];
+    const sl = document.getElementById("unfold3DSlider");
+    if (sl) { sl.value = "0"; }
+    const valEl = document.getElementById("unfold3DVal");
+    if (valEl) valEl.textContent = "0%";
+    showToast("🔺 Đã vẽ Chóp đều S.ABCD (Nét khuất tự động chuẩn SGK — kéo xoay hoặc trượt 'Trải hình'!)");
+  } else if (presetKey === "solid_cube_sgk") {
+    state.objects3D = [{
+      id: genId("solid3d"),
+      space: "3d",
+      type: "solid3d",
+      solidType: "cube",
+      name: "Lập phương ABCD.A'B'C'D'",
+      a: 4, b: 4, h: 4, r: 2,
+      unfoldProgress: 0,
+      equationText: "Hình lập phương cạnh a = 4",
+      color: "#148250",
+      visible: true
+    }];
+    const sl = document.getElementById("unfold3DSlider");
+    if (sl) { sl.value = "0"; }
+    const valEl = document.getElementById("unfold3DVal");
+    if (valEl) valEl.textContent = "0%";
+    showToast("🧊 Đã vẽ Lập phương (Nét đứt tự động chuẩn SGK — kéo thanh 'Trải hình' để xem hình khai triển!)");
+  } else if (presetKey === "solid_prism_sgk") {
+    state.objects3D = [{
+      id: genId("solid3d"),
+      space: "3d",
+      type: "solid3d",
+      solidType: "prism_tri",
+      name: "Lăng trụ đứng ABC.A'B'C'",
+      a: 4.5, b: 4.5, h: 4.5, r: 2,
+      unfoldProgress: 0,
+      equationText: "Lăng trụ tam giác đều (a = 4.5, h = 4.5)",
+      color: "#7c3aed",
+      visible: true
+    }];
+    showToast("📐 Đã vẽ Lăng trụ đứng tam giác ABC.A'B'C' (Nét đứt tự động theo góc nhìn)");
+  } else if (presetKey === "solid_cone_sgk") {
+    state.objects3D = [{
+      id: genId("solid3d"),
+      space: "3d",
+      type: "solid3d",
+      solidType: "cone",
+      name: "Hình nón (S, O)",
+      a: 4, b: 4, h: 4.5, r: 2.5,
+      unfoldProgress: 0,
+      equationText: "Hình nón r = 2.5, h = 4.5 (đáy nét đứt chuẩn SGK)",
+      color: "#dc2626",
+      visible: true
+    }];
+    showToast("🎯 Đã vẽ Hình nón tròn xoay (tự động chia cung trước nét liền / cung sau nét đứt)");
   } else if (presetKey === "airplanes_motion") {
     loadInteractionCombo("airplanes_motion");
     return;
@@ -6148,8 +6212,40 @@ function draw3DCircleInSpace(cx, cy, cz, nx, ny, nz, r, color, width = 2, backDa
   }
 }
 
+function get3DCameraViewDir() {
+  const { yaw, pitch } = state.cam3D;
+  const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+  const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+  // In project3D, depth = z1*sinP + y1*cosP increases toward the viewer!
+  return {
+    x: sinY * cosP,
+    y: cosY * cosP,
+    z: sinP
+  };
+}
+
+// Helper: rotate a 3D point around an axis line (pA -> pB) by angle theta (radians)
+function rotatePointAroundAxis3D(pt, pA, pB, theta) {
+  const ax = pB.x - pA.x, ay = pB.y - pA.y, az = pB.z - pA.z;
+  const len = Math.hypot(ax, ay, az) || 1;
+  const ux = ax / len, uy = ay / len, uz = az / len;
+  const px = pt.x - pA.x, py = pt.y - pA.y, pz = pt.z - pA.z;
+  const cosT = Math.cos(theta), sinT = Math.sin(theta);
+  const dot = ux * px + uy * py + uz * pz;
+  const cx = uy * pz - uz * py;
+  const cy = uz * px - ux * pz;
+  const cz = ux * py - uy * px;
+  return {
+    x: pA.x + px * cosT + cx * sinT + ux * dot * (1 - cosT),
+    y: pA.y + py * cosT + cy * sinT + uy * dot * (1 - cosT),
+    z: pA.z + pz * cosT + cz * sinT + uz * dot * (1 - cosT)
+  };
+}
+
 function drawSolid3DObject(obj, theme) {
   const { a, b, h, r, solidType, color } = obj;
+  const unfold = Math.max(0, Math.min(1, obj.unfoldProgress || 0));
+
   if (solidType === "cube" || solidType === "box") {
     const hx = a / 2;
     const hy = (solidType === "cube" ? a : b) / 2;
@@ -6172,7 +6268,11 @@ function drawSolid3DObject(obj, theme) {
       [2, 3, 7, 6],
       [3, 0, 4, 7]
     ];
-    renderSolidPolyhedron(verts, faces, ["A", "B", "C", "D", "A'", "B'", "C'", "D'"], color, theme);
+    if (unfold > 0.001) {
+      renderUnfoldedBox(verts, unfold, color, theme);
+    } else {
+      renderSolidPolyhedron(verts, faces, ["A", "B", "C", "D", "A'", "B'", "C'", "D'"], color, theme);
+    }
   } else if (solidType === "pyramid_square") {
     const hx = a / 2;
     const hz = h / 2;
@@ -6190,9 +6290,17 @@ function drawSolid3DObject(obj, theme) {
       [0, 3, 4],
       [0, 4, 1]
     ];
-    renderSolidPolyhedron(verts, faces, ["S", "A", "B", "C", "D"], color, theme);
-    // Altitude SO
-    drawScreenSegment(project3D(verts[0]), project3D({ x: 0, y: 0, z: -hz }), "#b45a14", 2, true);
+    if (unfold > 0.001) {
+      renderUnfoldedSquarePyramid(verts, hx, h, unfold, color, theme);
+    } else {
+      renderSolidPolyhedron(verts, faces, ["S", "A", "B", "C", "D"], color, theme);
+      // Altitude SO & base diagonals AC, BD (nét đứt chuẩn SGK)
+      const O3D = { x: 0, y: 0, z: -hz };
+      drawScreenSegment(project3D(verts[0]), project3D(O3D), "#b45a14", 1.8, true);
+      drawScreenSegment(project3D(verts[1]), project3D(verts[3]), theme.muted, 1.3, true);
+      drawScreenSegment(project3D(verts[2]), project3D(verts[4]), theme.muted, 1.3, true);
+      drawScreenPoint(project3D(O3D).x, project3D(O3D).y, "O", "#b45a14", 3.5);
+    }
   } else if (solidType === "pyramid_tri" || solidType === "prism_tri") {
     const R = a / Math.sqrt(3);
     const hz = h / 2;
@@ -6205,6 +6313,8 @@ function drawSolid3DObject(obj, theme) {
       ];
       const faces = [[1, 3, 2], [0, 1, 2], [0, 2, 3], [0, 3, 1]];
       renderSolidPolyhedron(verts, faces, ["S", "A", "B", "C"], color, theme);
+      const O3D = { x: 0, y: 0, z: -hz };
+      drawScreenSegment(project3D(verts[0]), project3D(O3D), "#b45a14", 1.8, true);
     } else {
       const verts = [
         { x: 0, y: -R, z: -hz },
@@ -6219,31 +6329,182 @@ function drawSolid3DObject(obj, theme) {
     }
   } else if (solidType === "cone" || solidType === "cylinder") {
     const hz = h / 2;
-    draw3DCircleInSpace(0, 0, -hz, 0, 0, 1, r, color, 2.2, true, true);
-    const leftPt = project3D({ x: -r, y: 0, z: -hz });
-    const rightPt = project3D({ x: r, y: 0, z: -hz });
+    const { yaw } = state.cam3D;
+    // Dynamic silhouette tangents perpendicular to camera yaw (always accurate at any angle!)
+    const tx = Math.cos(yaw) * r;
+    const ty = -Math.sin(yaw) * r;
+    const leftBot = project3D({ x: -tx, y: -ty, z: -hz });
+    const rightBot = project3D({ x: tx, y: ty, z: -hz });
+
+    // Split base ellipse into front (solid) and back (dashed) arcs based on depth!
+    drawSplit3DCircleSGK(0, 0, -hz, r, color, 2.2, true, theme);
+
     if (solidType === "cone") {
       const S = project3D({ x: 0, y: 0, z: hz });
-      drawScreenSegment(S, leftPt, color, 2.4, false);
-      drawScreenSegment(S, rightPt, color, 2.4, false);
-      drawScreenSegment(S, project3D({ x: 0, y: 0, z: -hz }), "#b45a14", 2, true);
+      const O = project3D({ x: 0, y: 0, z: -hz });
+      drawScreenSegment(S, leftBot, color, 2.4, false);
+      drawScreenSegment(S, rightBot, color, 2.4, false);
+      drawScreenSegment(S, O, "#b45a14", 1.8, true);
+      drawScreenSegment(O, rightBot, "#b45a14", 1.4, true);
       drawScreenPoint(S.x, S.y, "S", color, 5.2);
+      drawScreenPoint(O.x, O.y, "O", "#b45a14", 3.8);
     } else {
-      draw3DCircleInSpace(0, 0, hz, 0, 0, 1, r, color, 2.2, false, true);
-      drawScreenSegment(leftPt, project3D({ x: -r, y: 0, z: hz }), color, 2.4, false);
-      drawScreenSegment(rightPt, project3D({ x: r, y: 0, z: hz }), color, 2.4, false);
+      drawSplit3DCircleSGK(0, 0, hz, r, color, 2.2, false, theme);
+      const leftTop = project3D({ x: -tx, y: -ty, z: hz });
+      const rightTop = project3D({ x: tx, y: ty, z: hz });
+      drawScreenSegment(leftBot, leftTop, color, 2.4, false);
+      drawScreenSegment(rightBot, rightTop, color, 2.4, false);
+      drawScreenSegment(project3D({ x: 0, y: 0, z: -hz }), project3D({ x: 0, y: 0, z: hz }), "#b45a14", 1.6, true);
     }
   }
 }
 
-function renderSolidPolyhedron(verts3D, faces, labels, color, theme) {
-  const proj = verts3D.map(project3D);
-  const faceData = faces.map((f) => {
-    const p0 = proj[f[0]], p1 = proj[f[1]], p2 = proj[f[2]];
-    const crossZ = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
-    return { indices: f, isFront: crossZ < 0 };
+// Draw 3D horizontal circle with automatic front-solid / back-dashed SGK visibility
+function drawSplit3DCircleSGK(cx, cy, cz, radius, color, width, hideBack, theme) {
+  const N = 72;
+  const centerProj = project3D({ x: cx, y: cy, z: cz });
+  const pts = [];
+  for (let i = 0; i <= N; i++) {
+    const ang = (i / N) * Math.PI * 2;
+    pts.push(project3D({
+      x: cx + radius * Math.cos(ang),
+      y: cy + radius * Math.sin(ang),
+      z: cz
+    }));
+  }
+  ctx.save();
+  for (let i = 0; i < N; i++) {
+    const p1 = pts[i], p2 = pts[i + 1];
+    const midDepth = (p1.z + p2.z) * 0.5;
+    // In project3D, smaller z (depth) is farther from camera -> behind center
+    const isBack = hideBack && (midDepth < centerProj.z - 1e-4);
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.strokeStyle = isBack ? (theme.muted || "#64748b") : color;
+    ctx.lineWidth = isBack ? Math.max(1.5, width - 0.5) : width;
+    ctx.setLineDash(isBack ? [6, 4] : []);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Render interactive unfolded Square Pyramid net (0 = solid 3D, 1 = flat 2D net)
+function renderUnfoldedSquarePyramid(verts, hx, h, progress, color, theme) {
+  const S = verts[0], A = verts[1], B = verts[2], C = verts[3], D = verts[4];
+  const baseEdges = [[A, B], [B, C], [C, D], [D, A]];
+  // Dihedral angle between base and lateral face: tan(alpha) = h / hx
+  const dihedral = Math.atan2(h, hx);
+  const foldAngle = (Math.PI - dihedral) * progress;
+
+  const polys = [[A, B, C, D]];
+  baseEdges.forEach(([p1, p2]) => {
+    const rotS = rotatePointAroundAxis3D(S, p1, p2, foldAngle);
+    polys.push([p1, p2, rotS]);
   });
 
+  ctx.save();
+  polys.forEach((poly, idx) => {
+    const proj = poly.map(project3D);
+    ctx.beginPath();
+    proj.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.closePath();
+    ctx.fillStyle = idx === 0 ? color + "22" : color + "18";
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+// Render interactive unfolded Box / Cube net
+function renderUnfoldedBox(verts, progress, color, theme) {
+  const [A, B, C, D, Ap, Bp, Cp, Dp] = verts;
+  const ang = (Math.PI / 2) * progress;
+  const base = [A, B, C, D];
+  const f1 = [A, B, rotatePointAroundAxis3D(Bp, A, B, ang), rotatePointAroundAxis3D(Ap, A, B, ang)];
+  const f2 = [B, C, rotatePointAroundAxis3D(Cp, B, C, ang), rotatePointAroundAxis3D(Bp, B, C, ang)];
+  const f3 = [C, D, rotatePointAroundAxis3D(Dp, C, D, ang), rotatePointAroundAxis3D(Cp, C, D, ang)];
+  const f4 = [D, A, rotatePointAroundAxis3D(Ap, D, A, ang), rotatePointAroundAxis3D(Dp, D, A, ang)];
+  // Top lid hinges off f3's outer edge
+  const lidP1 = f3[3], lidP2 = f3[2];
+  const lid1 = rotatePointAroundAxis3D(rotatePointAroundAxis3D(Ap, C, D, ang), lidP1, lidP2, ang);
+  const lid2 = rotatePointAroundAxis3D(rotatePointAroundAxis3D(Bp, C, D, ang), lidP1, lidP2, ang);
+  const fTop = [lidP1, lidP2, lid2, lid1];
+
+  ctx.save();
+  [base, f1, f2, f3, f4, fTop].forEach((poly, idx) => {
+    const proj = poly.map(project3D);
+    ctx.beginPath();
+    proj.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.closePath();
+    ctx.fillStyle = idx === 0 ? color + "26" : color + "16";
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.1;
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+// TRUE 3D OUTWARD-NORMAL BACK-FACE CULLING + AUTOMATIC SGK DASHED HIDDEN EDGES
+function renderSolidPolyhedron(verts3D, faces, labels, color, theme) {
+  const proj = verts3D.map(project3D);
+  const viewDir = get3DCameraViewDir();
+
+  // Compute polyhedron centroid so every face normal is guaranteed outward-facing
+  const centroid = verts3D.reduce(
+    (acc, v) => ({ x: acc.x + v.x / verts3D.length, y: acc.y + v.y / verts3D.length, z: acc.z + v.z / verts3D.length }),
+    { x: 0, y: 0, z: 0 }
+  );
+
+  const faceData = faces.map((f) => {
+    const v0 = verts3D[f[0]], v1 = verts3D[f[1]], v2 = verts3D[f[2]];
+    const e1 = { x: v1.x - v0.x, y: v1.y - v0.y, z: v1.z - v0.z };
+    const e2 = { x: v2.x - v0.x, y: v2.y - v0.y, z: v2.z - v0.z };
+    let nx = e1.y * e2.z - e1.z * e2.y;
+    let ny = e1.z * e2.x - e1.x * e2.z;
+    let nz = e1.x * e2.y - e1.y * e2.x;
+    const nLen = Math.hypot(nx, ny, nz) || 1;
+    nx /= nLen; ny /= nLen; nz /= nLen;
+
+    // Face center
+    const fc = f.reduce(
+      (acc, idx) => ({ x: acc.x + verts3D[idx].x / f.length, y: acc.y + verts3D[idx].y / f.length, z: acc.z + verts3D[idx].z / f.length }),
+      { x: 0, y: 0, z: 0 }
+    );
+    // Guarantee outward normal
+    const toFace = { x: fc.x - centroid.x, y: fc.y - centroid.y, z: fc.z - centroid.z };
+    if (nx * toFace.x + ny * toFace.y + nz * toFace.z < 0) {
+      nx = -nx; ny = -ny; nz = -nz;
+    }
+
+    const facing = nx * viewDir.x + ny * viewDir.y + nz * viewDir.z;
+    const avgDepth = f.reduce((sum, idx) => sum + proj[idx].z, 0) / f.length;
+    return { indices: f, isFront: facing > 1e-5, facing, avgDepth };
+  });
+
+  // 1. Painter's algorithm: subtle translucent face shading (back-to-front, smallest depth first)
+  const sortedFaces = [...faceData].sort((a, b) => a.avgDepth - b.avgDepth);
+  ctx.save();
+  sortedFaces.forEach((f) => {
+    ctx.beginPath();
+    f.indices.forEach((idx, i) => {
+      const p = proj[idx];
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.closePath();
+    const alphaHex = f.isFront
+      ? Math.round(14 + Math.max(0, f.facing) * 20).toString(16).padStart(2, "0")
+      : "09";
+    ctx.fillStyle = (color.length === 7 ? color : "#1e64b4") + alphaHex;
+    ctx.fill();
+  });
+  ctx.restore();
+
+  // 2. Classify every edge: Solid if ANY adjacent face is front-facing; Dashed if ALL adjacent faces are back-facing
   const edgeMap = new Map();
   faceData.forEach((f) => {
     for (let i = 0; i < f.indices.length; i++) {
@@ -6254,12 +6515,15 @@ function renderSolidPolyhedron(verts3D, faces, labels, color, theme) {
     }
   });
 
+  // Draw hidden edges first (nét đứt chuẩn SGK)
   edgeMap.forEach((e) => {
-    if (!e.vis) drawScreenSegment(proj[e.u], proj[e.v], theme.muted, 1.6, true);
+    if (!e.vis) drawScreenSegment(proj[e.u], proj[e.v], theme.muted || "#64748b", 1.75, true);
   });
+  // Draw visible edges on top (nét liền đậm)
   edgeMap.forEach((e) => {
-    if (e.vis) drawScreenSegment(proj[e.u], proj[e.v], color, 2.4, false);
+    if (e.vis) drawScreenSegment(proj[e.u], proj[e.v], color, 2.5, false);
   });
+  // Draw vertex labels
   proj.forEach((pt, idx) => drawScreenPoint(pt.x, pt.y, labels[idx] || "", color, 4.5));
 }
 
@@ -7862,6 +8126,7 @@ function initTrueFullscreenEngine() {
   }
 
   setupPopoverToggle("fsDockNavBtn", "fsDockNavPopover");
+  setupPopoverToggle("fsDockTeachBtn", "fsDockTeachPopover");
   setupPopoverToggle("fsDockCalcBtn", "fsDockCalcPopover");
   setupPopoverToggle("fsDockFormulaBtn", "fsDockFormulaPopover");
   setupPopoverToggle("fsDockMoreBtn", "fsDockMorePopover");
@@ -8040,4 +8305,31 @@ if (document.readyState === "loading") {
   initTrueFullscreenEngine();
 }
 window.addEventListener("load", initTrueFullscreenEngine);
+
+// =========================================================================
+// 3D SOLID INTERACTIVE UNFOLDING SLIDER (TRẢI HÌNH KHỐI 3D -> 2D)
+// =========================================================================
+(function init3DUnfoldSlider() {
+  function wire() {
+    const slider = document.getElementById("unfold3DSlider");
+    const valDisp = document.getElementById("unfold3DVal");
+    if (!slider || slider.dataset.wired) return;
+    slider.dataset.wired = "1";
+    slider.addEventListener("input", () => {
+      const p = parseFloat(slider.value) / 100;
+      if (valDisp) valDisp.textContent = Math.round(p * 100) + "%";
+      if (typeof state !== "undefined" && Array.isArray(state.objects3D)) {
+        state.objects3D.forEach((o) => {
+          if (o.type === "solid3d") o.unfoldProgress = p;
+        });
+        if (typeof drawScene === "function") drawScene();
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", wire);
+  } else {
+    wire();
+  }
+})();
 

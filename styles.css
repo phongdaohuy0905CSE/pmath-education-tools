@@ -6252,3 +6252,749 @@ body.true-fullscreen.nr-dock-left .pmath-fs-dock {
 }
 
 
+
+/* ==========================================================================
+   PMATH TEACHING & PRESENTATION SUITE (v5.0)
+   Study Tape, Sticky Notes, Snip & Paste, Webcam PiP, Recorder HUD,
+   Paper Templates, Vietnamese Handwriting Fonts, Bilingual Math Glossary
+   ========================================================================== */
+
+.pmath-teaching-overlay-host {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9800;
+}
+
+/* 1. STUDY TAPE / MASKING TAPE */
+.pmath-study-tape {
+  position: fixed;
+  pointer-events: auto;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  transition: opacity 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  z-index: 9810;
+}
+
+.pmath-study-tape.tape-yellow {
+  background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
+  border: 2px solid #ca8a04;
+  color: #422006;
+}
+.pmath-study-tape.tape-blue {
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  border: 2px solid #0369a1;
+  color: #ffffff;
+}
+.pmath-study-tape.tape-stripe {
+  background: repeating-linear-gradient(-45deg, #fef08a, #fef08a 10px, #f59e0b 10px, #f59e0b 20px);
+  border: 2px solid #b45309;
+  color: #1c1917;
+}
+.pmath-study-tape.tape-dark {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border: 2px solid #475569;
+  color: #f8fafc;
+}
+
+.pmath-study-tape.revealed {
+  background: rgba(34, 197, 94, 0.08) !important;
+  border: 2px dashed #22c55e !important;
+  color: #15803d !important;
+  box-shadow: none;
+}
+
+.pmath-tape-body {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 4px 10px;
+  text-align: center;
+}
+
+.pmath-tape-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(4px);
+}
+.pmath-study-tape.revealed .pmath-tape-badge {
+  opacity: 0.35;
+  background: rgba(255, 255, 255, 0.85);
+}
+.pmath-study-tape.revealed:hover .pmath-tape-badge {
+  opacity: 1;
+}
+
+.pmath-tape-controls {
+  position: absolute;
+  top: -28px;
+  right: 0;
+  display: flex;
+  gap: 3px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  background: rgba(15, 23, 42, 0.9);
+  padding: 3px 5px;
+  border-radius: 6px;
+}
+.pmath-study-tape:hover .pmath-tape-controls {
+  opacity: 1;
+}
+.pmath-tape-controls button {
+  background: transparent;
+  border: none;
+  color: #f8fafc;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.pmath-tape-controls button:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.pmath-tape-resize,
+.pmath-sticky-resize,
+.pmath-pinned-snip-resize,
+.pmath-webcam-resize {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, rgba(100, 116, 139, 0.7) 50%);
+  border-bottom-right-radius: 6px;
+}
+
+.pmath-tape-draw-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9950;
+  cursor: crosshair;
+  background: rgba(15, 23, 42, 0.12);
+}
+.pmath-tape-draw-preview {
+  position: fixed;
+  background: rgba(250, 204, 21, 0.55);
+  border: 2px dashed #ca8a04;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+/* FLOATING HUD FOR TAPE MODE */
+.pmath-floating-hud {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.82rem;
+  flex-wrap: wrap;
+}
+.pmath-floating-hud .hud-title { font-weight: 600; }
+.pmath-floating-hud .hud-sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.2); }
+.pmath-floating-hud .hud-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pmath-floating-hud .hud-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.pmath-floating-hud .hud-btn.primary { background: #22c55e; color: #052e16; border-color: #22c55e; }
+.pmath-floating-hud .hud-btn.danger { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
+.pmath-floating-hud .hud-btn.close { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+
+/* 2. WEBCAM PIP & LECTURE RECORDER HUD */
+.pmath-webcam-pip {
+  position: fixed;
+  z-index: 9920;
+  overflow: hidden;
+  cursor: move;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+  border-radius: 16px;
+  background: #0f172a;
+  transition: border-radius 0.2s ease;
+}
+.pmath-webcam-pip.shape-circle {
+  border-radius: 50%;
+}
+.pmath-webcam-pip.frame-emerald { border: 4px solid #22c55e; }
+.pmath-webcam-pip.frame-blue { border: 4px solid #2563eb; }
+.pmath-webcam-pip.frame-chalk { border: 5px solid #14532d; box-shadow: 0 0 0 2px #d97706, 0 12px 30px rgba(0, 0, 0, 0.4); }
+.pmath-webcam-pip.frame-minimal { border: 2px solid rgba(255, 255, 255, 0.5); }
+
+.pmath-webcam-pip video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+}
+.pmath-webcam-pip video.unmirrored {
+  transform: none;
+}
+
+.pmath-webcam-bar {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.84);
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.pmath-webcam-pip:hover .pmath-webcam-bar { opacity: 1; }
+.pmath-webcam-bar button {
+  background: transparent;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 5px;
+  border-radius: 50%;
+}
+.pmath-webcam-bar button:hover { background: rgba(255, 255, 255, 0.2); }
+
+.pmath-recorder-hud {
+  position: fixed;
+  top: 64px;
+  right: 20px;
+  z-index: 9995;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.95);
+  color: #f8fafc;
+  border: 1.5px solid #ef4444;
+  box-shadow: 0 8px 26px rgba(239, 68, 68, 0.32);
+  cursor: move;
+  font-size: 0.82rem;
+}
+.pmath-recorder-hud .rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: pmathRecBlink 1s infinite;
+}
+.pmath-recorder-hud.paused .rec-dot {
+  background: #f59e0b;
+  animation: none;
+}
+@keyframes pmathRecBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.pmath-recorder-hud .rec-label { font-weight: 800; color: #fca5a5; letter-spacing: 0.05em; }
+.pmath-recorder-hud .rec-timer { font-family: monospace; font-size: 0.92rem; font-weight: 700; min-width: 46px; }
+.pmath-recorder-hud .rec-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pmath-recorder-hud .rec-btn.stop {
+  background: #ef4444;
+  border-color: #ef4444;
+}
+
+/* 3. STICKY NOTES */
+.pmath-sticky-note {
+  position: fixed;
+  pointer-events: auto;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 9820;
+  border: 1.5px solid rgba(0, 0, 0, 0.1);
+}
+.pmath-sticky-note.sticky-yellow { background: #fef9c3; color: #422006; border-color: #eab308; }
+.pmath-sticky-note.sticky-rose { background: #ffe4e6; color: #4c0519; border-color: #f43f5e; }
+.pmath-sticky-note.sticky-emerald { background: #d1fae5; color: #064e3b; border-color: #10b981; }
+.pmath-sticky-note.sticky-sky { background: #e0f2fe; color: #0c4a6e; border-color: #0ea5e9; }
+
+.pmath-sticky-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.06);
+  cursor: move;
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+.pmath-sticky-title {
+  flex: 1;
+  outline: none;
+  min-width: 60px;
+}
+.pmath-sticky-actions {
+  display: flex;
+  gap: 3px;
+}
+.pmath-sticky-actions .st-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: inherit;
+}
+.pmath-sticky-actions .st-btn:hover { background: rgba(0, 0, 0, 0.1); }
+
+.pmath-sticky-body {
+  flex: 1;
+  padding: 10px 12px;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  outline: none;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--pmath-hand-font, 'Be Vietnam Pro', sans-serif);
+}
+.pmath-sticky-body:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.5;
+  font-style: italic;
+}
+.pmath-sticky-note.collapsed .pmath-sticky-body,
+.pmath-sticky-note.collapsed .pmath-sticky-resize {
+  display: none;
+}
+
+/* 4. SNIP & PASTE */
+.pmath-snip-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(15, 23, 42, 0.36);
+  cursor: crosshair;
+}
+.pmath-snip-hint {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.pmath-snip-box {
+  position: fixed;
+  border: 2px dashed #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  pointer-events: none;
+}
+
+.pmath-snip-modal-backdrop,
+.pmath-suite-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100020;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pmath-snip-modal,
+.pmath-suite-modal {
+  background: var(--bg-panel, #ffffff);
+  color: var(--text-main, #0f172a);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 16px;
+  width: min(720px, 95vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.pmath-snip-modal-header,
+.pmath-suite-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+}
+.pmath-suite-modal-header h3 { margin: 0; font-size: 1.08rem; }
+.pmath-suite-modal-header small { color: var(--text-muted, #64748b); font-size: 0.8rem; }
+
+.pmath-snip-close,
+.pmath-suite-close {
+  background: transparent;
+  border: 1px solid var(--border-color, #cbd5e1);
+  color: inherit;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.pmath-snip-close:hover,
+.pmath-suite-close:hover { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+
+.pmath-snip-preview-wrap {
+  padding: 16px;
+  background: repeating-conic-gradient(#e2e8f0 0% 25%, #f8fafc 0% 50%) 50% / 16px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 55vh;
+  overflow: auto;
+}
+.pmath-snip-preview-wrap img {
+  max-width: 100%;
+  max-height: 50vh;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.pmath-snip-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+}
+.pmath-snip-actions .snip-btn {
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  background: var(--bg-card, #f8fafc);
+  color: var(--text-main, #0f172a);
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.pmath-snip-actions .snip-btn.primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.pmath-pinned-snip {
+  position: fixed;
+  pointer-events: auto;
+  z-index: 9830;
+  background: var(--bg-panel, #ffffff);
+  border: 2px solid #3b82f6;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pmath-pinned-snip-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: move;
+}
+.pmath-pinned-snip-bar .snip-del-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+.pmath-pinned-snip-img {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+.pmath-pinned-snip-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 5 & 7. PAPER TEMPLATES & FONT STUDIO MODAL */
+.pmath-suite-modal-body {
+  padding: 16px 18px 20px;
+  overflow-y: auto;
+}
+.suite-section-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--defcolor, #1e64b4);
+  margin-bottom: 10px;
+}
+
+.pmath-paper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.pmath-paper-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-color, #e2e8f0);
+  background: var(--bg-card, #f8fafc);
+  color: var(--text-main, #0f172a);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s ease;
+}
+.pmath-paper-chip:hover { border-color: #2563eb; transform: translateY(-1px); }
+.pmath-paper-chip.active { border-color: #22c55e; box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25); }
+
+.paper-swatch {
+  display: block;
+  width: 100%;
+  height: 44px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+.paper-sw-default { background: #ffffff; }
+.paper-sw-white { background: #ffffff; }
+.paper-sw-ruled { background: #ffffff repeating-linear-gradient(transparent, transparent 9px, #cbd5e1 10px); }
+.paper-sw-grid { background-color: #ffffff; background-image: linear-gradient(#cbd5e1 1px, transparent 1px), linear-gradient(90deg, #cbd5e1 1px, transparent 1px); background-size: 12px 12px; }
+.paper-sw-dots { background-color: #ffffff; background-image: radial-gradient(#94a3b8 1.2px, transparent 1.2px); background-size: 10px 10px; }
+.paper-sw-cream { background: #fdf8e8; }
+.paper-sw-chalk { background: #14452f; }
+.paper-sw-blackboard { background: #161b22; }
+
+.paper-meta strong { display: block; font-size: 0.84rem; }
+.paper-meta small { display: block; font-size: 0.72rem; color: var(--text-muted, #64748b); margin-top: 2px; }
+
+.pmath-font-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 9px;
+}
+.pmath-font-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-color, #e2e8f0);
+  background: var(--bg-card, #f8fafc);
+  color: var(--text-main, #0f172a);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s ease;
+}
+.pmath-font-chip:hover { border-color: #2563eb; }
+.pmath-font-chip.active { border-color: #22c55e; box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25); }
+.pmath-font-chip .font-name { font-size: 0.76rem; color: var(--text-muted, #64748b); }
+.pmath-font-chip .font-sample { font-size: 1.08rem; color: var(--text-main, #0f172a); }
+
+/* ACTUAL WHITEBOARD PAPER TEMPLATE OVERRIDES */
+body.pmath-paper-white #root .board-scroller,
+body.pmath-paper-white #root .page {
+  background: #ffffff !important;
+}
+body.pmath-paper-ruled #root .board-scroller {
+  background-color: #ffffff !important;
+  background-image: linear-gradient(90deg, transparent 76px, rgba(239, 68, 68, 0.32) 76px, rgba(239, 68, 68, 0.32) 78px, transparent 78px),
+                    repeating-linear-gradient(transparent, transparent 31px, rgba(148, 163, 184, 0.42) 32px) !important;
+}
+body.pmath-paper-grid #root .board-scroller {
+  background-color: #ffffff !important;
+  background-image: linear-gradient(rgba(148, 163, 184, 0.35) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(148, 163, 184, 0.35) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+}
+body.pmath-paper-dots #root .board-scroller {
+  background-color: #ffffff !important;
+  background-image: radial-gradient(rgba(100, 116, 139, 0.45) 1.4px, transparent 1.4px) !important;
+  background-size: 22px 22px !important;
+}
+body.pmath-paper-cream #root .board-scroller {
+  background-color: #fdf8e8 !important;
+}
+body.pmath-paper-chalk #root .board-scroller {
+  background-color: #14452f !important;
+}
+body.pmath-paper-blackboard #root .board-scroller {
+  background-color: #161b22 !important;
+}
+
+/* 10. BILINGUAL MATH GLOSSARY MODAL */
+.pmath-suite-modal.glossary-modal {
+  width: min(820px, 95vw);
+}
+.glossary-toolbar {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#pmathGlossarySearch {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-color, #cbd5e1);
+  background: var(--bg-card, #ffffff);
+  color: var(--text-main, #0f172a);
+  font-size: 0.92rem;
+  outline: none;
+  box-sizing: border-box;
+}
+#pmathGlossarySearch:focus { border-color: #22c55e; }
+
+.glossary-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gloss-cat-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, #cbd5e1);
+  background: transparent;
+  color: var(--text-muted, #475569);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gloss-cat-btn.active {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #052e16;
+}
+
+.glossary-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.glossary-row {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  background: var(--bg-card, #f8fafc);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.glossary-row:hover {
+  border-color: #22c55e;
+  transform: translateX(2px);
+}
+.gloss-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gloss-en {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--defcolor, #1e64b4);
+}
+.gloss-vi {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text-main, #0f172a);
+}
+.gloss-sub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.gloss-sym {
+  font-family: 'STIX Two Text', 'Cambria Math', serif;
+  font-size: 0.84rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(34, 197, 94, 0.12);
+  color: #15803d;
+  font-weight: 600;
+}
+[data-theme="dark"] .gloss-sym {
+  color: #86efac;
+}
+.gloss-note {
+  font-size: 0.8rem;
+  color: var(--text-muted, #64748b);
+}
+.glossary-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-muted, #64748b);
+}
+
+/* Compact Top Bar nav spacing for 6-tab layout on 1366px-1600px screens */
+@media (max-width: 1680px) {
+  .pmath-global-nav {
+    gap: 2px;
+    padding: 3px 5px;
+  }
+  .pmath-nav-tab {
+    padding: 0.34rem 0.62rem;
+    font-size: 0.79rem;
+  }
+  .pmath-brand-row2 {
+    font-size: 0.68rem;
+  }
+}

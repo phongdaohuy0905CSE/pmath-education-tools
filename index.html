@@ -10,22 +10,22 @@
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="manifest" href="./manifest.json" />
   <title>PMATH EDUCATION TOOLS — Không Gian Oxyz, Vectơ Vận Tốc 3D &amp; Hình Học Động THPT</title>
-  <!-- Google Fonts: Newsreader (Editorial Serif) & Be Vietnam Pro (Clean Sans) synchronous with PMATH Website -->
+  <!-- Google Fonts: Newsreader, Be Vietnam Pro, Vietnamese Handwriting Fonts & STIX Two Math -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Charm:wght@400;700&family=Dancing+Script:wght@500;700&family=Itim&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Pangolin&family=Patrick+Hand&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   <!-- Google Identity Services (GIS) for Google Drive Sync & Overwrite -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- Core Styles & Fonts (AxMath + KaTeX + Times New Roman) -->
   <link rel="stylesheet" href="./assets/index-B5VXrJpN.css" />
-  <!-- PMATH Education Signature Styles (Cache Busted v4.9) -->
-  <link rel="stylesheet" href="./styles.css?v=4.9" />
+  <!-- PMATH Education Signature Styles (Cache Busted v5.0) -->
+  <link rel="stylesheet" href="./styles.css?v=5.0" />
   <script>
     try {
       if ('caches' in window) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'pmath-cache-v4.9') caches.delete(k);
+            if (k !== 'pmath-cache-v5.0') caches.delete(k);
           });
         });
       }
@@ -91,6 +91,14 @@
               <small>Định nghĩa, định lý, phương pháp giải &amp; bài tập</small>
             </div>
           </button>
+          <div style="height:1px; background:var(--border-color); margin:4px 0;"></div>
+          <button type="button" class="top-dropdown-item" id="topOpenGlossaryBtn">
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <div>
+              <strong>Từ điển Toán Anh–Việt (SAT / ĐGNL)</strong>
+              <small>Tra nhanh 90+ thuật ngữ song ngữ kèm ký hiệu</small>
+            </div>
+          </button>
         </div>
       </div>
 
@@ -120,6 +128,66 @@
             <div>
               <strong>Mở song song cả 2 máy (580 &amp; 880)</strong>
               <small>Đặt 2 máy cạnh nhau để so sánh thao tác giảng dạy</small>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mục thứ 6: Công cụ giảng dạy v5.0 (Băng dán, Sticky Notes, Snip, Quay Video + Webcam, Giấy & Font) -->
+      <div class="top-dropdown-wrap" id="teachingDropdownWrap">
+        <button type="button" class="pmath-nav-tab" id="topTeachingMenuBtn" aria-expanded="false" title="Công cụ giảng dạy nâng cao (Băng dán che đáp án, Ghi chú, Cắt ảnh, Quay video, Mẫu giấy)">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Dạy học ▾
+        </button>
+        <div class="top-dropdown-menu" id="teachingDropdownMenu" style="display: none; min-width: 280px;">
+          <button type="button" class="top-dropdown-item" id="topToolStudyTapeBtn">
+            <span style="font-size:15px;">🙈</span>
+            <div>
+              <strong>Băng dán che đáp án (Study Tape)</strong>
+              <small>Kéo che lời giải trên PDF, bấm 1 chạm để lật mở</small>
+            </div>
+          </button>
+          <button type="button" class="top-dropdown-item" id="topToolStickyNoteBtn">
+            <span style="font-size:15px;">📝</span>
+            <div>
+              <strong>Thêm ghi chú dính (Sticky Note)</strong>
+              <small>Khung ghi chú màu pastel kéo thả tự do</small>
+            </div>
+          </button>
+          <button type="button" class="top-dropdown-item" id="topToolStickyTrapBtn">
+            <span style="font-size:15px;">⚠️</span>
+            <div>
+              <strong>Thêm khung "Lưu ý bẫy đề"</strong>
+              <small>Đánh dấu lỗi sai học sinh hay mắc phải</small>
+            </div>
+          </button>
+          <button type="button" class="top-dropdown-item" id="topToolSnipBtn">
+            <span style="font-size:15px;">✂️</span>
+            <div>
+              <strong>Cắt vùng ảnh nhanh (Snip &amp; Paste)</strong>
+              <small>Khoanh cắt hình/đề bài → Ghim nổi, Copy hoặc tải PNG</small>
+            </div>
+          </button>
+          <div style="height:1px; background:var(--border-color); margin:4px 0;"></div>
+          <button type="button" class="top-dropdown-item" id="topToolRecordBtn">
+            <span style="font-size:15px;">🔴</span>
+            <div>
+              <strong>Quay video bài giảng + Lọc ồn Mic</strong>
+              <small>Ghi hình màn hình &amp; giọng giảng, tải thẳng file .webm</small>
+            </div>
+          </button>
+          <button type="button" class="top-dropdown-item" id="topToolWebcamBtn">
+            <span style="font-size:15px;">📷</span>
+            <div>
+              <strong>Bật / Tắt Webcam giảng dạy (PiP)</strong>
+              <small>Khung webcam tròn/chữ nhật nổi góc màn hình</small>
+            </div>
+          </button>
+          <div style="height:1px; background:var(--border-color); margin:4px 0;"></div>
+          <button type="button" class="top-dropdown-item" id="topToolPaperFontBtn">
+            <span style="font-size:15px;">🎨</span>
+            <div>
+              <strong>Mẫu nền giấy &amp; Phông chữ viết tay</strong>
+              <small>Giấy kẻ ngang, ô ly, bảng xanh/đen &amp; 7 font chữ Việt</small>
             </div>
           </button>
         </div>
@@ -613,6 +681,24 @@
               <span class="top-item-title">✈️ 2 Máy bay &amp; Khoảng cách tiếp cận Oxyz</span>
               <span class="top-item-desc">Mô phỏng CPA: d_min = 500 m tại t = 50 s</span>
             </button>
+            <div style="border-top:1px solid var(--border-color); margin:4px 0;"></div>
+            <div style="padding:6px 12px; font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Khối đa diện 3D — Nét khuất tự động SGK</div>
+            <button type="button" class="top-dropdown-item desmos-preset-item" data-preset="solid_pyramid_sgk">
+              <span class="top-item-title">🔺 Chóp tứ giác đều S.ABCD</span>
+              <span class="top-item-desc">Tự động nét khuất/nét đứt + Trải phẳng 2D</span>
+            </button>
+            <button type="button" class="top-dropdown-item desmos-preset-item" data-preset="solid_cube_sgk">
+              <span class="top-item-title">🧊 Hình lập phương ABCD.A'B'C'D'</span>
+              <span class="top-item-desc">Tự động nét đứt theo góc xoay + Khai triển 6 mặt</span>
+            </button>
+            <button type="button" class="top-dropdown-item desmos-preset-item" data-preset="solid_prism_sgk">
+              <span class="top-item-title">📐 Lăng trụ đứng tam giác ABC.A'B'C'</span>
+              <span class="top-item-desc">Nét khuất/nét liền tự động chuẩn SGK 11-12</span>
+            </button>
+            <button type="button" class="top-dropdown-item desmos-preset-item" data-preset="solid_cone_sgk">
+              <span class="top-item-title">🎯 Hình nón tròn xoay (S, O)</span>
+              <span class="top-item-desc">Đường sinh tiếp tuyến động &amp; đáy nửa nét đứt</span>
+            </button>
           </div>
         </div>
 
@@ -637,6 +723,11 @@
           <input type="checkbox" id="toggle3DFloorCheck" checked />
           Lưới sàn
         </label>
+        <div class="unfold-3d-pill" style="display:inline-flex; align-items:center; gap:5px; background:var(--defbg); padding:2px 8px; border-radius:6px; border:1px solid var(--border-color); font-size:0.78rem; margin-left:4px;" title="Kéo để trải phẳng (khai triển) khối chóp hoặc lập phương 3D ra 2D">
+          <span style="font-weight:700; color:var(--defcolor);">📦 Trải hình:</span>
+          <input type="range" id="unfold3DSlider" min="0" max="100" step="1" value="0" style="width:74px; cursor:pointer;" />
+          <strong id="unfold3DVal" style="min-width:28px; color:var(--defcolor);">0%</strong>
+        </div>
       </div>
 
       <!-- Quick Motion Simulation Button for 3D Velocity -->
@@ -1871,16 +1962,17 @@
   </script>
 
   <!-- PMATH Board Core Engine -->
-  <script defer src="./assets/index-Cfxrtuua.js?v=4.8"></script>
-  <!-- PMATH 2D/3D Equation, Formula Hub, Scientific Calculators & Knowledge Handbook Engine -->
-  <script defer src="./data.js?v=4.8"></script>
-  <script defer src="./formulas-data.js?v=4.8"></script>
-  <script defer src="./equations.js?v=4.8"></script>
-  <script defer src="./analysis-engine.js?v=4.8"></script>
-  <script defer src="./google-drive.js?v=4.8"></script>
-  <script defer src="./calculators.js?v=4.8"></script>
-  <script defer src="./app.js?v=4.8"></script>
-  <script defer src="./knowledge-handbook.js?v=4.8"></script>
+  <script defer src="./assets/index-Cfxrtuua.js?v=5.0"></script>
+  <!-- PMATH 2D/3D Equation, Formula Hub, Scientific Calculators, Teaching Suite & Knowledge Handbook Engine (v5.0) -->
+  <script defer src="./data.js?v=5.0"></script>
+  <script defer src="./formulas-data.js?v=5.0"></script>
+  <script defer src="./equations.js?v=5.0"></script>
+  <script defer src="./analysis-engine.js?v=5.0"></script>
+  <script defer src="./google-drive.js?v=5.0"></script>
+  <script defer src="./calculators.js?v=5.0"></script>
+  <script defer src="./app.js?v=5.0"></script>
+  <script defer src="./knowledge-handbook.js?v=5.0"></script>
+  <script defer src="./pmath-teaching-suite.js?v=5.0"></script>
 
   <!-- ===================================================================== -->
   <!-- TRUE FULLSCREEN FLOATING SIDE DOCK (Gom tính năng về 1 phía khi bật Fullscreen) -->
@@ -1983,6 +2075,61 @@
         </div>
       </div>
 
+      <!-- 4b. Công cụ giảng dạy nâng cao v5.0 -->
+      <div class="fs-dock-item-wrap">
+        <button type="button" class="fs-dock-btn" id="fsDockTeachBtn" title="Công cụ dạy học (Băng dán, Ghi chú, Snip, Quay Video, Giấy &amp; Font)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          <span class="fs-dock-tooltip">Công cụ dạy học</span>
+        </button>
+        <div class="fs-dock-popover" id="fsDockTeachPopover">
+          <div class="fs-popover-header">Công cụ dạy học PMATH</div>
+          <button type="button" class="fs-popover-item" id="fsToolStudyTapeBtn">
+            <span style="font-size:15px;">🙈</span>
+            <div>
+              <strong>Băng dán che đáp án</strong>
+              <small>Kéo che lời giải, bấm 1 chạm để lật mở</small>
+            </div>
+          </button>
+          <button type="button" class="fs-popover-item" id="fsToolStickyNoteBtn">
+            <span style="font-size:15px;">📝</span>
+            <div>
+              <strong>Ghi chú dính (Sticky Note)</strong>
+              <small>Dán khung lưu ý pastel lên bài giảng</small>
+            </div>
+          </button>
+          <button type="button" class="fs-popover-item" id="fsToolSnipBtn">
+            <span style="font-size:15px;">✂️</span>
+            <div>
+              <strong>Cắt vùng ảnh nhanh (Snip)</strong>
+              <small>Khoanh cắt → Ghim nổi / Copy / PNG</small>
+            </div>
+          </button>
+          <button type="button" class="fs-popover-item" id="fsToolRecordBtn">
+            <span style="font-size:15px;">🔴</span>
+            <div>
+              <strong>Quay video bài giảng + Mic</strong>
+              <small>Ghi hình + lọc ồn, lưu file .webm</small>
+            </div>
+          </button>
+          <button type="button" class="fs-popover-item" id="fsToolWebcamBtn">
+            <span style="font-size:15px;">📷</span>
+            <div>
+              <strong>Bật / Tắt Webcam (PiP)</strong>
+              <small>Khung camera tròn/chữ nhật nổi góc</small>
+            </div>
+          </button>
+          <button type="button" class="fs-popover-item" id="fsToolPaperFontBtn">
+            <span style="font-size:15px;">🎨</span>
+            <div>
+              <strong>Mẫu nền giấy &amp; Font viết tay</strong>
+              <small>Ô ly, kẻ ngang, bảng xanh/đen, 7 font</small>
+            </div>
+          </button>
+        </div>
+      </div>
+
       <!-- 5. Tra cứu công thức & 24 chuyên đề -->
       <div class="fs-dock-item-wrap">
         <button type="button" class="fs-dock-btn" id="fsDockFormulaBtn" title="Tra cứu công thức &amp; 24 chuyên đề">
@@ -2005,6 +2152,13 @@
             <div>
               <strong>Tài liệu 24 chuyên đề Toán 12</strong>
               <small>Định nghĩa, định lý &amp; phương pháp</small>
+            </div>
+          </button>
+          <button type="button" class="fs-popover-item" id="fsGlossaryBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <div>
+              <strong>Từ điển Toán Anh–Việt (SAT)</strong>
+              <small>Tra nhanh thuật ngữ song ngữ</small>
             </div>
           </button>
         </div>
