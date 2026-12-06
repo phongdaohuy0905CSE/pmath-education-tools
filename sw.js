@@ -1,5 +1,5 @@
-// PMATH EDUCATION TOOLS — Service Worker (Offline & Cache Optimization v5.0)
-const CACHE_NAME = "pmath-cache-v5.0";
+// PMATH EDUCATION TOOLS — Service Worker (Offline & Cache Optimization v5.1)
+const CACHE_NAME = "pmath-cache-v5.1";
 
 const STATIC_ASSETS = [
   "./",
@@ -70,7 +70,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Fetch Event: Cache First for static fonts & assets, Network First for document
+// Fetch Event: TRUE Network-First for HTML/JS/CSS (always gets latest update online), Cache-First for heavy static fonts/PDF chunks
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
@@ -79,37 +79,54 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Handle local requests
+  const isHtmlOrAppCode =
+    event.request.mode === "navigate" ||
+    url.pathname === "/" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith("/app.js") ||
+    url.pathname.endsWith("/styles.css") ||
+    url.pathname.endsWith("/pmath-teaching-suite.js") ||
+    url.pathname.endsWith("/calculators.js");
+
+  if (isHtmlOrAppCode) {
+    event.respondWith(
+      fetch(event.request, { cache: "no-store" })
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request).then((res) => res || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Handle heavy static assets (fonts, pdfjs, icons): Cache-First with background update
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
-        // Return cached asset, and update cache in background (stale-while-revalidate)
         fetch(event.request)
           .then((networkResponse) => {
             if (networkResponse && networkResponse.status === 200) {
-              caches.open(CACHE_NAME).then((cache) => {
-                cache.put(event.request, networkResponse);
-              });
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse));
             }
           })
           .catch(() => {});
         return cachedResponse;
       }
 
-      // Fetch from network if not in cache
       return fetch(event.request)
         .then((networkResponse) => {
           if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== "basic") {
             return networkResponse;
           }
           const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache));
           return networkResponse;
         })
         .catch(() => {
-          // If offline and request is an HTML page, return index.html
           if (event.request.headers.get("accept") && event.request.headers.get("accept").includes("text/html")) {
             return caches.match("./index.html");
           }
