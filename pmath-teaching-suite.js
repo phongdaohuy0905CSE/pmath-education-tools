@@ -1103,8 +1103,44 @@
   // =========================================================================
   // 5. VIETNAMESE HANDWRITING & MATH FONTS
   // =========================================================================
+  let activeCanvasFontFamily = "";
+
+  // Patch CanvasRenderingContext2D.prototype.font for #root whiteboard canvases
+  // so committed text (T tool) renders in the selected Vietnamese handwriting font too!
+  (function installWhiteboardCanvasFontHook() {
+    if (window.__pmathCanvasFontHookInstalled) return;
+    window.__pmathCanvasFontHookInstalled = true;
+    const desc = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, "font");
+    if (!desc || !desc.set || !desc.get) return;
+    Object.defineProperty(CanvasRenderingContext2D.prototype, "font", {
+      configurable: true,
+      get() {
+        return desc.get.call(this);
+      },
+      set(val) {
+        if (
+          activeCanvasFontFamily &&
+          typeof val === "string" &&
+          this.canvas &&
+          this.canvas.closest &&
+          this.canvas.closest("#root") &&
+          !val.includes("KaTeX") &&
+          !val.includes("AxMath") &&
+          (val.includes("Segoe UI") || val.includes("Comic Neue") || val.includes("sans-serif") || val.includes("cursive"))
+        ) {
+          const m = val.match(/^((?:italic\s+|bold\s+|\d{3}\s+)*\d+(?:\.\d+)?px)\s+/i);
+          if (m) {
+            return desc.set.call(this, `${m[1]} ${activeCanvasFontFamily}`);
+          }
+        }
+        return desc.set.call(this, val);
+      }
+    });
+  })();
+
   function applyHandFont(fontId) {
     const f = HAND_FONTS.find((x) => x.id === fontId) || HAND_FONTS[0];
+    activeCanvasFontFamily = f.id === "default" ? "" : f.family;
     document.documentElement.style.setProperty("--pmath-hand-font", f.family);
     try { localStorage.setItem(STORAGE_FONT, f.id); } catch (_) {}
 
@@ -1126,6 +1162,12 @@
     document.querySelectorAll(".pmath-font-chip").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.fontId === f.id);
     });
+    // Trigger immediate whiteboard canvas redraw so committed T-tool text updates live
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => window.dispatchEvent(new Event("resize")));
+    } else {
+      window.dispatchEvent(new Event("resize"));
+    }
   }
 
   // =========================================================================
